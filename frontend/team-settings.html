@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team settings — StandupSync</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span>StandupSync</div>
+    <div class="team-name" id="sidebar-team-name">Team Alpha</div>
+
+    <a class="nav-item" data-page="dashboard" href="dashboard.html">📋 Dashboard</a>
+    <a class="nav-item" data-page="submit" href="submit.html">✏️ Submit update</a>
+    <a class="nav-item active" data-page="settings" href="team-settings.html">⚙️ Team settings</a>
+
+    <div class="sidebar-footer">
+      <div class="account-card">
+        <div class="avatar" id="sidebar-user-initials">YO</div>
+        <div class="account-info">
+          <div class="account-name" id="sidebar-user-name">You</div>
+          <div class="account-role">Admin</div>
+        </div>
+        <a href="index.html" class="logout-btn" title="Log out" aria-label="Log out">⏻</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Team settings</h1>
+        <div class="subtitle">Configure how and when Team Alpha checks in.</div>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:640px;">
+      <h2>Standup schedule</h2>
+
+      <div class="field">
+        <label>Which days does your team check in?</label>
+        <div class="day-toggle-row" id="day-toggles"></div>
+      </div>
+
+      <div class="field">
+        <label for="cutoff-time">Cutoff time</label>
+        <input type="time" id="cutoff-time" value="10:30">
+        <div class="hint">Digest is generated shortly after this time each standup day.</div>
+      </div>
+
+      <div class="field">
+        <label for="timezone">Team timezone</label>
+        <select id="timezone">
+          <option>IST (UTC+5:30)</option>
+          <option>SGT (UTC+8)</option>
+          <option>CET (UTC+1)</option>
+          <option>EST (UTC-5)</option>
+          <option>PST (UTC-8)</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" onclick="showToast('Team settings saved ✓')">Save changes</button>
+    </div>
+
+    <div class="card" style="max-width:640px;">
+      <h2>Invite a teammate</h2>
+      <div class="hint" style="margin-bottom:14px;">
+        Only team admins can send invites. Each invite is tied to one person's
+        company email and expires in 7 days — there's no open link anyone can
+        share around.
+      </div>
+      <form onsubmit="return handleInvite(event)" style="display:flex; gap:8px; margin-bottom:4px;">
+        <input type="email" id="invite-email" placeholder="teammate@company.com" required style="flex:1;">
+        <button type="submit" class="btn btn-primary" style="white-space:nowrap;">Send invite</button>
+      </form>
+    </div>
+
+    <div class="card" style="max-width:640px;">
+      <h2>Pending &amp; recent invites</h2>
+      <div class="members-list" id="invites-list"></div>
+    </div>
+
+    <div class="card" style="max-width:640px;">
+      <h2>Members (<span id="member-count"></span>)</h2>
+      <div class="members-list" id="members-list"></div>
+    </div>
+  </main>
+</div>
+
+<script src="js/dummy-data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('sidebar-team-name').textContent = CURRENT_TEAM.name;
+  document.getElementById('sidebar-user-name').textContent = CURRENT_USER.name;
+  document.getElementById('sidebar-user-initials').textContent = initials(CURRENT_USER.name);
+
+  // Day toggles
+  const days = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+  const dayToggles = document.getElementById('day-toggles');
+  dayToggles.innerHTML = days.map(d => `
+    <button type="button" class="day-toggle ${CURRENT_TEAM.standupDays.includes(d) ? 'on' : ''}"
+      onclick="this.classList.toggle('on')">${d[0]}</button>
+  `).join('');
+
+  // Invites list
+  const statusStyle = {
+    PENDING: 'background:var(--warning-bg); color:var(--warning);',
+    ACCEPTED: 'background:var(--success-bg); color:var(--success);',
+    REVOKED: 'background:var(--danger-bg); color:var(--danger);',
+    EXPIRED: 'background:var(--bg); color:var(--muted);'
+  };
+  function renderInvites() {
+    const list = document.getElementById('invites-list');
+    if (PENDING_INVITES.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="icon">✉️</div>No invites sent yet.</div>`;
+      return;
+    }
+    list.innerHTML = PENDING_INVITES.map(inv => `
+      <div class="member-row">
+        <div>
+          <div style="font-weight:600; font-size:13px;">${inv.email}</div>
+          <div class="mono" style="font-size:11px; color:var(--muted);">
+            Invited ${inv.invitedOn} · expires ${inv.expiresOn}
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="role-tag" style="${statusStyle[inv.status]}">${inv.status}</span>
+          ${inv.status === 'PENDING' ? `<button class="btn btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="revokeInvite(${inv.id})">Revoke</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+  renderInvites();
+
+  function handleInvite(e) {
+    e.preventDefault();
+    const emailInput = document.getElementById('invite-email');
+    const email = emailInput.value.trim();
+    // Real version: POST /api/teams/{teamId}/invites { email } — ADMIN only, backend re-checks role.
+    PENDING_INVITES.unshift({
+      id: Date.now(),
+      email,
+      status: 'PENDING',
+      invitedOn: new Date().toISOString().slice(0, 10),
+      expiresOn: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)
+    });
+    emailInput.value = '';
+    renderInvites();
+    showToast(`Invite sent to ${email}`);
+    return false;
+  }
+
+  function revokeInvite(id) {
+    // Real version: DELETE /api/teams/{teamId}/invites/{id} — ADMIN only.
+    const invite = PENDING_INVITES.find(i => i.id === id);
+    if (invite) invite.status = 'REVOKED';
+    renderInvites();
+    showToast('Invite revoked');
+  }
+
+  // Members list
+  document.getElementById('member-count').textContent = TEAM_MEMBERS.length;
+  document.getElementById('members-list').innerHTML = TEAM_MEMBERS.map(m => `
+    <div class="member-row">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="update-card avatar" style="width:32px;height:32px;">${m.initials}</div>
+        <div>
+          <div style="font-weight:600; font-size:13px;">${m.name}</div>
+          <div class="mono" style="font-size:11px; color:var(--muted);">${m.timezone}</div>
+        </div>
+      </div>
+      <span class="role-tag">${m.role}</span>
+    </div>
+  `).join('');
+</script>
+</body>
+</html>

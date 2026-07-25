@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submit update — StandupSync</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span>StandupSync</div>
+    <div class="team-name" id="sidebar-team-name">Team Alpha</div>
+
+    <a class="nav-item" data-page="dashboard" href="dashboard.html">📋 Dashboard</a>
+    <a class="nav-item active" data-page="submit" href="submit.html">✏️ Submit update</a>
+    <a class="nav-item" data-page="settings" href="team-settings.html">⚙️ Team settings</a>
+
+    <div class="sidebar-footer">
+      <div class="account-card">
+        <div class="avatar" id="sidebar-user-initials">YO</div>
+        <div class="account-info">
+          <div class="account-name" id="sidebar-user-name">You</div>
+          <div class="account-role">Member</div>
+        </div>
+        <a href="index.html" class="logout-btn" title="Log out" aria-label="Log out">⏻</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Submit today's standup</h1>
+        <div class="subtitle" id="date-subtitle"></div>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:640px;">
+      <form id="standup-form" onsubmit="return handleSubmit(event)">
+        <div class="field">
+          <label for="yesterday">What did you do yesterday?</label>
+          <textarea id="yesterday" placeholder="e.g. Finished the payment gateway integration and wrote tests." required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="today">What will you do today?</label>
+          <textarea id="today" placeholder="e.g. Starting on the authentication module." required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="blockers">Any blockers? <span style="font-weight:400; color:var(--muted);">(optional)</span></label>
+          <textarea id="blockers" placeholder="e.g. Waiting on staging API keys from DevOps."></textarea>
+          <div class="hint">If you fill this in, it'll be flagged in today's digest so your team can help unblock you.</div>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button type="submit" class="btn btn-primary">Submit update</button>
+          <a href="dashboard.html" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="max-width:640px; background:#FFF8F3; border-color:#FFD9BC;">
+      <div style="font-size:13px; color:var(--muted);">
+        ⏰ You can edit this update anytime before the team cutoff at
+        <strong id="cutoff-note"></strong>. After that, it locks in for today's digest.
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/dummy-data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('sidebar-team-name').textContent = CURRENT_TEAM.name;
+  document.getElementById('sidebar-user-name').textContent = CURRENT_USER.name;
+  document.getElementById('sidebar-user-initials').textContent = initials(CURRENT_USER.name);
+  document.getElementById('date-subtitle').textContent =
+    new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  document.getElementById('cutoff-note').textContent = `${CURRENT_TEAM.cutoffTime} ${CURRENT_TEAM.timezone}`;
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    // Real version: POST /api/standups with { yesterday, today, blockers }
+    showToast('Update submitted ✓');
+    setTimeout(() => window.location.href = 'dashboard.html', 700);
+    return false;
+  }
+</script>
+</body>
+</html>

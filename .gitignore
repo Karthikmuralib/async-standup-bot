@@ -1,0 +1,22 @@
+# --- Java / Maven / Spring Boot ---
+backend/target/
+backend/.mvn/
+backend/*.iml
+backend/.idea/
+*.class
+*.jar
+*.log
+
+# --- Environment / secrets ---
+.env
+**/application-local.properties
+**/application-secrets.properties
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+
+# --- Node (if any tooling added later) ---
+node_modules/
