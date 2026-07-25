@@ -21,13 +21,12 @@ starting their day vs. wrapping up, across time zones.
 
 ## Screenshots
 
-> _Add screenshots here once you've taken a few — e.g._
-> `docs/screenshots/dashboard.png`, `docs/screenshots/submit.png`
->
-> ```markdown
-> ![Dashboard](docs/screenshots/dashboard.png)
-> ![Submit Update](docs/screenshots/submit.png)
-> ```
+> <img width="714" height="778" alt="Async1" src="https://github.com/user-attachments/assets/29a774bc-e300-4e90-b20e-24c30b552283" />
+<img width="1600" height="738" alt="Async2" src="https://github.com/user-attachments/assets/2a6180d1-c884-4dd2-af8f-92acc4350cfc" />
+
+<img width="1600" height="746" alt="Async3" src="https://github.com/user-attachments/assets/3fe0defd-80a7-487f-ba4a-154636eaf789" />
+
+<img width="1600" height="754" alt="Async5" src="https://github.com/user-attachments/assets/75227826-f69d-4ab0-837c-66a0cc4cf73e" />
 
 ## Project structure
 
