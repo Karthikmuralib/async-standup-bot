@@ -5,6 +5,30 @@ Replaces live daily standup meetings with async check-ins. Teammates submit
 aggregates updates, flags blockers, detects overlapping work, and generates
 a daily digest for the team.
 
+**Why this project:** most standup tools just digitize the same live-meeting
+format. StandupSync is async-first from the ground up — no one has to be
+online at the same time, and the "Daylight Rail" view shows at a glance who's
+starting their day vs. wrapping up, across time zones.
+
+## Features
+- 🔐 Team-based accounts with Admin/Member roles
+- ✏️ Daily async standup submission (Yesterday / Today / Blockers), editable until a team-configured cutoff
+- 🚫 Automatic blocker flagging in the team feed
+- ⚡ Overlap detection — flags teammates who may be working on the same thing
+- 🕐 "Daylight Rail" — a visual timezone strip showing each teammate's local time of day
+- ✉️ Admin-only, single-use, expiring email invites (no open shareable links)
+- 📩 Daily digest generation for managers
+
+## Screenshots
+
+> _Add screenshots here once you've taken a few — e.g._
+> `docs/screenshots/dashboard.png`, `docs/screenshots/submit.png`
+>
+> ```markdown
+> ![Dashboard](docs/screenshots/dashboard.png)
+> ![Submit Update](docs/screenshots/submit.png)
+> ```
+
 ## Project structure
 
 ```
@@ -34,6 +58,14 @@ async-standup-bot/
 - [ ] Testing
 - [ ] Deployment (Docker)
 
+## Prerequisites
+
+- **Frontend only (current state):** any modern browser, plus optionally Python 3 or Node.js to serve it locally
+- **Once the backend is added, you'll also need:**
+  - Java 17+
+  - Maven 3.9+
+  - MySQL 8+
+
 ## Running the frontend
 
 ```bash
@@ -51,3 +83,9 @@ See `backend/README.md` (added once the backend is scaffolded).
 
 - [`docs/SRS.md`](docs/SRS.md) — requirements, user stories
 - [`docs/DESIGN.md`](docs/DESIGN.md) — architecture, ER diagram, API design
+
+
+## Author
+
+Built by Murali Karthik as a full end-to-end SDLC practice project — from
+requirements through design, frontend, backend, and deployment.
