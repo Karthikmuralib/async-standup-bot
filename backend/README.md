@@ -30,10 +30,10 @@ docker run --name standupsync-mysql -e MYSQL_ROOT_PASSWORD=yourpassword \
 Open `src/main/resources/application.properties` and replace every
 `CHANGE_ME` placeholder:
 
-| Property | What to put |
-|---|---|
-| `spring.datasource.password` | Your MySQL root (or app user) password |
-| `app.jwt.secret` | A long random string (32+ chars) — used to sign JWTs |
+| Property                                        | What to put                                                                                                      |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `spring.datasource.password`                    | Your MySQL root (or app user) password                                                                           |
+| `app.jwt.secret`                                | A long random string (32+ chars) — used to sign JWTs                                                             |
 | `spring.mail.username` / `spring.mail.password` | An email account for sending invite/digest emails (for Gmail, use an **App Password**, not your normal password) |
 
 For local dev without email set up yet, you can leave the mail settings as
@@ -48,6 +48,28 @@ mvn spring-boot:run
 ```
 
 The API will be available at `http://localhost:8080`.
+
+**Swagger UI** (interactive API docs + testing): `http://localhost:8080/swagger-ui/index.html`
+Click **Authorize**, paste the raw JWT (no need to type "Bearer " — Swagger adds that), and every subsequent request in the UI includes it automatically.
+
+## Status — what's implemented & tested so far
+
+✅ **Working and verified** (via Swagger, manually tested end-to-end):
+
+- `POST /api/auth/register`, `POST /api/auth/login` — JWT issuance, bcrypt password hashing
+- `POST /api/teams` — team creation (creator becomes ADMIN)
+- `GET /api/teams/{teamId}/members` — membership listing with access-control check
+- `POST /api/teams/{teamId}/invites` — admin-only, targeted single-use email invite
+- `GET /api/teams/{teamId}/invites` — admin-only invite listing
+- `POST /api/teams/join/{token}` — invite acceptance (creates user if needed, assigns MEMBER role, rejects reused/expired tokens)
+
+🚧 **Code written, not yet tested or committed:**
+
+- Standup update submission/editing (`/api/standups/**`)
+- Blocker resolution (`/api/blockers/**`)
+- Digest generation/scheduling (`/api/digests/**`)
+
+These will move to ✅ once tested the same way the invite flow was.
 
 ## 4. Point the frontend at it
 
@@ -80,6 +102,18 @@ curl -X POST http://localhost:8080/api/teams \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer TOKEN" \
   -d '{"name":"Team Alpha","timezone":"IST"}'
+
+# Invite a teammate by email (ADMIN only — replace TOKEN with the admin's JWT, 1 with your team id)
+curl -X POST http://localhost:8080/api/teams/1/invites \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer TOKEN" \
+  -d '{"email":"teammate@company.com"}'
+
+# Check the `invites` table in MySQL for the generated token, then accept it
+# (no Authorization header needed — this is how a brand-new person joins)
+curl -X POST http://localhost:8080/api/teams/join/PASTE_TOKEN_HERE \
+  -H "Content-Type: application/json" \
+  -d '{"name":"New Teammate","password":"password123"}'
 ```
 
 ## Notes / known MVP simplifications
