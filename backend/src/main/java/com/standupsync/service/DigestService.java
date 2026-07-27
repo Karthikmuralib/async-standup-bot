@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -56,6 +57,7 @@ public class DigestService {
         }
     }
 
+    @Transactional
     private void generateDigestFor(Team team, LocalDate date) {
         TeamFeedResponse feed = standupService.getTeamFeedInternal(team.getId(), date);
         String summary = buildSummaryText(team, feed);
@@ -66,8 +68,16 @@ public class DigestService {
         digest.setSummaryText(summary);
         digestRepository.save(digest);
 
-        emailService.sendDigestEmail(team.getAdmin().getEmail(), team.getName(), summary);
         log.info("Generated digest for team {} on {}", team.getId(), date);
+        sendDigestEmailAfterCommit(team.getAdmin().getEmail(), team.getName(), summary);
+    }
+
+    private void sendDigestEmailAfterCommit(String adminEmail, String teamName, String summary) {
+        try {
+            emailService.sendDigestEmail(adminEmail, teamName, summary);
+        } catch (Exception e) {
+            log.error("Failed to send digest email for team {}", teamName, e);
+        }
     }
 
     public DigestResponse getDigest(Long teamId, LocalDate date) {
