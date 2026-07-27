@@ -9,6 +9,7 @@ import com.standupsync.repository.StandupUpdateRepository;
 import com.standupsync.repository.TeamMemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class StandupService {
 
     private static final Set<String> BLOCKER_KEYWORDS = Set.of(
@@ -34,6 +36,7 @@ public class StandupService {
     private final TeamMemberRepository teamMemberRepository;
     private final TeamService teamService;
 
+    @Transactional
     public UpdateResponse submit(User user, SubmitUpdateRequest req) {
         teamService.assertIsMember(req.teamId, user.getId());
 
@@ -56,6 +59,7 @@ public class StandupService {
         return toResponse(update);
     }
 
+    @Transactional
     public UpdateResponse edit(Long updateId, User user, EditUpdateRequest req) {
         StandupUpdate update = standupUpdateRepository.findById(updateId)
                 .orElseThrow(() -> new NotFoundException("Update not found"));
